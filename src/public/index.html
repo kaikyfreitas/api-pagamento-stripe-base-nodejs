@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Checkout Stripe</title>
+  <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+  <h1>Produto Exemplo</h1>
+  <p>Preço: R$ 10,00</p>
+  <button id="checkout-button">Pagar com Stripe</button>
+
+  <script type="text/javascript">
+    // Cole sua CHAVE PUBLICÁVEL da Stripe aqui
+    const stripe = Stripe('pk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx');
+    const checkoutButton = document.getElementById('checkout-button');
+
+    checkoutButton.addEventListener('click', function() {
+      // Faz uma requisição para o nosso backend para criar a sessão de checkout
+      fetch('/create-checkout-session', {
+        method: 'POST',
+      })
+      .then(function(response) {
+        return response.json();
+      })
+      .then(function(session) {
+        // Redireciona para a página de checkout da Stripe
+        return stripe.redirectToCheckout({ sessionId: session.id });
+      })
+      .then(function(result) {
+        if (result.error) {
+          alert(result.error.message);
+        }
+      })
+      .catch(function(error) {
+        console.error('Error:', error);
+      });
+    });
+  </script>
+</body>
+</html>
